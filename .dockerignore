@@ -1,0 +1,8 @@
+.git
+.laravel-scaffold
+.env
+vendor
+storage/app/data
+storage/logs
+site-deploy.md
+docs/phpDocu

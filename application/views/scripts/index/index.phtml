@@ -1,9 +1,0 @@
-<div id="wall">
-    <?php foreach ($this->filledBottles as $filledBottle): ?>
-        <div class="filled-bottle on-table"><img title="<?php print $this->escape('этикетка: ' . $filledBottle->name . ' | напиток: ' . $filledBottle->beverage->name) ?>" src="/img/<?php print $this->escape($filledBottle->bottle->img) ?>"</div>
-    <?php endforeach; ?>
-    <div id="songline"></div>
-</div>
-<a href="#" class="song-handler" id="sing-song">sing!</a>&nbsp;&nbsp;&nbsp;
-<a class="song-handler" href="#" id="stop-song">stop!</a>&nbsp;&nbsp;&nbsp;
-<a class="song-handler" href="/" id="new-song">once more!</a>

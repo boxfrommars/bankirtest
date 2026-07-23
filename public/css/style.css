@@ -51,7 +51,7 @@ h2 i {
     clear: both;
     margin: 0;
 }
-#header-navigation li{
+#header-navigation li {
     display: inline;
     margin-right: 1em;
 }
@@ -63,13 +63,22 @@ h2 i {
     border: 1px solid #ccc;
     border-width: 0 1px 1px;
 }
+#search-form-block input[type=text] {
+    width: 150px;
+}
 .flashmessage {
     padding: 6px 20px;
     background: #ddffff;
     border: 1px solid #ffddff;
 }
-input[type=text] {
+input[type=text],
+input[type=password] {
     border: 1px solid #ccc;
+}
+.errors {
+    color: #900;
+    margin: .3em 0;
+    padding-left: 1.5em;
 }
 #footer {
     clear: both;
@@ -107,4 +116,26 @@ input[type=text] {
     text-align: center;
     border: 1px solid #0187C5;
     background: #ffffdd;
+}
+#ajaxify-block {
+    position: absolute;
+    width: 400px;
+    padding: 10px;
+    left: 50%;
+    margin-top: 30px;
+    margin-left: -200px;
+    background: #ffffdd;
+    border: 1px solid #0187C5;
+}
+#ajaxify-close {
+    float: right;
+}
+#ajaxify-informer {
+    position: absolute;
+    right: 0;
+    width: 100px;
+    background: green;
+    color: white;
+    text-align: center;
+    margin-left: -50px;
 }

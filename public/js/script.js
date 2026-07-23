@@ -1,124 +1,78 @@
-$(document).ready(function(){
-    var ajaxify = {
-        
-        target : '#ajaxify-content',
-        block : '#ajaxify-block',
-        
-        links : '.ajaxify',
-        
-        // загружаем контент
-        load : function(url){
-            var that = this;
-            $(ajaxify.target).load(
-                url,
-                function(){
-                    that.next();
-                });
-        },
-        
-        // показываем информер (напр. загрузки)
-        showInformer : function(text, type){
-            $('<div>')
-                .css({
-                    'position' : 'absolute',
-                    'right' : 0,
-                    'top' : $('body').scrollTop(),
-                    'width' : '100px',
-                    'background' : 'green',
-                    'color' : 'white',
-                    'text-align' : 'center',
-                    'margin-left' : '-50px'
-                })
-                .attr('id', 'ajaxify-informer')
-                .text(text)
-                .appendTo('body');
-            this.next();
-        },
-        
-        hideInformer : function(){
-            $('#ajaxify-informer').remove();
-            this.next();
-        },
-        
-        open : function(){
-            $(ajaxify.block)
-                .css({
-                    'top' : $('body').scrollTop()
-                })
-                .fadeIn();
-            this.next();
-        },
-        
-        close : function(){
-            $(ajaxify.block).fadeOut();
-        },
-        
-        init : function(){
-            // добавляем и скрываем блок показывающий загруженный контент
-            $('<div>')
-                .attr('id', (ajaxify.block).substr(1))
-                .appendTo('body')
-                .hide()
-                .css({
-                    'position' : 'absolute',
-                    'width' : '400px',
-                    'padding' : '10px',
-                    'left' : '50%',
-                    'top' : $('body').scrollTop(),
-                    'margin-top' : '30px',
-                    'margin-left' : '-200px',
-                    'background' : '#ffffdd',
-                    'border' : '1px solid #0187C5'
-                });
-            
-            // добавляем ссылку по клику на которую блок будет скрываться    
-            $('<a>')
-                .attr('href', '#')
-                .attr('id', 'ajaxify-close')
-                .appendTo(ajaxify.block)
-                .text('закрыть')
-                .css({
-                    'float' : 'right'
-                })
-                .click(function(){
-                    ajaxify.close();
-                    return false;
-                });
-            // добавляем блок в который контент будет загружаться    
-            $('<div>')
-                .attr('id',(ajaxify.target).substr(1))
-                .appendTo(ajaxify.block);
-            
-            
-            // биндим ajax-загрузку контента на клик по ссылке с классом ajaxify
-            $(this.links).click(function(){
-                var url = $(this).attr('href');
-                
-                // создаем цепь событий
-                var aj = new Chain();
-                aj
-                    .add(ajaxify.showInformer, ['loading...', 'info']) // показываем информкр
-                    .add(ajaxify.load, [url]) //загружаем контент
-                    .add(ajaxify.hideInformer) // убираем информер
-                    .add(ajaxify.open) // показываем что загрузили
-                    .go(); // включаем цепочку
-                
-                return false;    
-            });
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.toggle-block-link').forEach(function (link) {
+        var blockId = link.id.substring(7);
+        var block = document.getElementById(blockId);
+
+        if (!block) {
+            return;
         }
+
+        block.style.display = 'none';
+        link.addEventListener('click', function (event) {
+            event.preventDefault();
+            block.style.display = block.style.display === 'none' ? '' : 'none';
+        });
+    });
+
+    var ajaxLinks = document.querySelectorAll('.ajaxify');
+    if (ajaxLinks.length === 0) {
+        return;
     }
-    
-    ajaxify.init();
-    
-    // ссылки скрывающие/показывающие блок
-    $('.toggle-block-link').each(function(){
-        // находим id блока соответствующего данной ссылке
-        var blockId = $(this).attr('id').substr(7);
-        //скрываем его
-        $('#' + blockId).hide();
-        // при клике на ссылку показываем
-        $(this).click(function(){
-            $('#' + blockId).toggle();
+
+    var overlay = document.createElement('div');
+    overlay.id = 'ajaxify-block';
+    overlay.style.display = 'none';
+
+    var close = document.createElement('a');
+    close.href = '#';
+    close.id = 'ajaxify-close';
+    close.textContent = 'закрыть';
+
+    var content = document.createElement('div');
+    content.id = 'ajaxify-content';
+
+    overlay.appendChild(close);
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+
+    close.addEventListener('click', function (event) {
+        event.preventDefault();
+        overlay.style.display = 'none';
+    });
+
+    ajaxLinks.forEach(function (link) {
+        link.addEventListener('click', async function (event) {
+            event.preventDefault();
+
+            var informer = document.createElement('div');
+            informer.id = 'ajaxify-informer';
+            informer.style.top = window.scrollY + 'px';
+            informer.textContent = 'loading...';
+            document.body.appendChild(informer);
+
+            try {
+                var response = await fetch(link.href, {
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'text/html',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Unable to load content');
+                }
+
+                content.innerHTML = await response.text();
+                overlay.style.top = window.scrollY + 'px';
+                overlay.style.display = 'block';
+            } catch (error) {
+                content.textContent = 'loading error';
+                overlay.style.top = window.scrollY + 'px';
+                overlay.style.display = 'block';
+            } finally {
+                informer.remove();
+            }
         });
     });
 });
